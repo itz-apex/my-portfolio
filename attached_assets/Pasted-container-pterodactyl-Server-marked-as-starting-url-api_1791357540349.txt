@@ -1,0 +1,151 @@
+container@pterodactyl~ Server marked as starting...
+      "url": "/api/portfolio"
+    }
+    res: {
+      "statusCode": 200
+    }
+    responseTime: 3
+[10:17:37.223] INFO (60): request completed
+    req: {
+      "id": 24,
+      "method": "GET",
+      "url": "/favicon.svg"
+    }
+    res: {
+      "statusCode": 200
+    }
+    responseTime: 1
+[10:17:37.345] INFO (60): request completed
+    req: {
+      "id": 25,
+      "method": "GET",
+      "url": "/api/portfolio"
+    }
+    res: {
+      "statusCode": 304
+    }
+    responseTime: 2
+[10:17:38.332] INFO (60): request completed
+    req: {
+      "id": 26,
+      "method": "GET",
+      "url": "/space-bg.jpg"
+    }
+    res: {
+      "statusCode": 200
+    }
+    responseTime: 936
+[10:17:43.396] INFO (60): request completed
+    req: {
+      "id": 27,
+      "method": "GET",
+      "url": "/"
+    }
+    res: {
+      "statusCode": 200
+    }
+    responseTime: 1
+[10:17:47.343] INFO (60): request completed
+    req: {
+      "id": 28,
+      "method": "GET",
+      "url": "/manage"
+    }
+    res: {
+      "statusCode": 200
+    }
+    responseTime: 6
+[10:17:48.140] INFO (60): request completed
+    req: {
+      "id": 29,
+      "method": "GET",
+      "url": "/api/auth/user"
+    }
+    res: {
+      "statusCode": 200
+    }
+    responseTime: 2
+[10:17:48.250] INFO (60): request completed
+    req: {
+      "id": 30,
+      "method": "GET",
+      "url": "/"
+    }
+    res: {
+      "statusCode": 200
+    }
+    responseTime: 1
+[10:17:48.383] INFO (60): request completed
+    req: {
+      "id": 31,
+      "method": "GET",
+      "url": "/api/portfolio"
+    }
+    res: {
+      "statusCode": 304
+    }
+    responseTime: 1
+[10:17:48.718] INFO (60): request completed
+    req: {
+      "id": 33,
+      "method": "GET",
+      "url": "/api/portfolio"
+    }
+    res: {
+      "statusCode": 304
+    }
+    responseTime: 2
+[10:17:50.342] INFO (60): request completed
+    req: {
+      "id": 34,
+      "method": "GET",
+      "url": "/assets/index-52F4sXPB.js"
+    }
+    res: {
+      "statusCode": 200
+    }
+    responseTime: 358
+[10:17:54.028] INFO (60): request errored
+    req: {
+      "id": 35,
+      "method": "POST",
+      "url": "/api/auth/login"
+    }
+    res: {
+      "statusCode": 503
+    }
+    responseTime: 10
+    err: {
+      "type": "Error",
+      "message": "failed with status code 503",
+      "stack":
+          Error: failed with status code 503
+              at onResFinished (file:///home/container/artifacts/api-server/dist/index.mjs:28621:45)
+              at ServerResponse.onResponseComplete (file:///home/container/artifacts/api-server/dist/index.mjs:28671:18)
+              at ServerResponse.emit (node:events:526:24)
+              at onFinish (node:_http_outgoing:1140:10)
+              at callback (node:internal/streams/writable:768:21)
+              at afterWrite (node:internal/streams/writable:712:5)
+              at afterWriteTick (node:internal/streams/writable:698:10)
+              at process.processTicksAndRejections (node:internal/process/task_queues:89:21)
+    }
+[10:18:07.799] INFO (60): request completed
+    req: {
+      "id": 36,
+      "method": "GET",
+      "url": "/"
+    }
+    res: {
+      "statusCode": 200
+    }
+    responseTime: 1
+[10:18:08.454] INFO (60): request completed
+    req: {
+      "id": 37,
+      "method": "GET",
+      "url": "/assets/index-52F4sXPB.js"
+    }
+    res: {
+      "statusCode": 200
+    }
+    responseTime: 396

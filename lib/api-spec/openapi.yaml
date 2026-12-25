@@ -1,0 +1,539 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: portfolio
+    description: Public portfolio content and owner editing
+  - name: auth
+    description: Browser authentication
+  - name: storage
+    description: Portfolio media uploads
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /portfolio:
+    get:
+      operationId: getPortfolio
+      tags: [portfolio]
+      summary: Get published portfolio content
+      responses:
+        "200":
+          description: Current public website content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PortfolioSnapshot"
+    put:
+      operationId: updatePortfolio
+      tags: [portfolio]
+      summary: Save all editable portfolio content
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PortfolioUpdate"
+      responses:
+        "200":
+          description: Updated portfolio content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PortfolioSnapshot"
+        "400":
+          description: Invalid content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "401":
+          description: Sign-in required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "403":
+          description: Account is not allowed to edit this portfolio
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+  /portfolio/events:
+    get:
+      operationId: streamPortfolioChanges
+      tags: [portfolio]
+      summary: Subscribe to portfolio changes
+      description: Server-sent events stream that notifies public clients after content is saved.
+      responses:
+        "200":
+          description: Event stream
+          content:
+            text/event-stream:
+              schema:
+                type: string
+  /admin/access:
+    get:
+      operationId: getAdminAccess
+      tags: [portfolio]
+      summary: Check whether the signed-in account may edit the site
+      responses:
+        "200":
+          description: Access check result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminAccess"
+  /auth/user:
+    get:
+      operationId: getCurrentAuthUser
+      tags: [auth]
+      summary: Get the current dashboard session
+      responses:
+        "200":
+          description: Current user or null
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUserEnvelope"
+  /auth/login:
+    post:
+      operationId: loginAdmin
+      tags: [auth]
+      summary: Sign in to the portfolio editor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminLoginInput"
+      responses:
+        "200":
+          description: Dashboard session created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUserEnvelope"
+        "400":
+          description: Invalid login request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "401":
+          description: Email or password does not match
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "429":
+          description: Too many sign-in attempts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "503":
+          description: Dashboard password is not configured
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+  /auth/logout:
+    post:
+      operationId: logoutAdmin
+      tags: [auth]
+      summary: End the dashboard session
+      responses:
+        "200":
+          description: Dashboard session cleared
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthLogoutResult"
+  /storage/uploads:
+    post:
+      operationId: uploadPortfolioMedia
+      tags: [storage]
+      summary: Save authenticated portfolio media to the project image folder
+      parameters:
+        - name: contentType
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [image/jpeg, image/png, image/webp, image/avif, image/gif, video/mp4, video/webm, video/ogg, video/quicktime]
+        - name: mediaKind
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [image, gallery]
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema:
+              type: string
+              format: binary
+      responses:
+        "201":
+          description: Media saved to the project image folder
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UploadMediaResponse"
+        "400":
+          description: Unsupported media type, field, or file contents
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "401":
+          description: Sign-in required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "403":
+          description: Account is not allowed to upload media
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "413":
+          description: File exceeds the upload size limit
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+  /storage/uploads/{filename}:
+    get:
+      operationId: getUploadedPortfolioMedia
+      tags: [storage]
+      summary: Serve uploaded portfolio media
+      parameters:
+        - name: filename
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Media file served with byte-range support
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        "404":
+          description: Uploaded media does not exist
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+  /storage/objects/{objectPath}:
+    get:
+      operationId: getStorageObject
+      tags: [storage]
+      summary: Serve a portfolio image
+      parameters:
+        - name: objectPath
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Image content
+          content:
+            "*/*":
+              schema:
+                type: string
+                format: binary
+        "404":
+          description: Image not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+    PortfolioLink:
+      type: object
+      required: [id, label, value, href]
+      properties:
+        id: { type: string }
+        label: { type: string }
+        value: { type: string }
+        href: { type: string }
+    NavigationItem:
+      type: object
+      required: [id, label, href, icon, visible]
+      properties:
+        id: { type: string }
+        label: { type: string }
+        href: { type: string }
+        icon:
+          type: string
+          enum: [home, about, work, presence, certificates, photos, contact]
+        visible: { type: boolean }
+    ProjectItem:
+      type: object
+      required: [id, name, description, language, stars, url, imageUrl, featured]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        description: { type: string }
+        language: { type: string }
+        stars: { type: string }
+        url: { type: string }
+        imageUrl: { type: string }
+        featured: { type: boolean }
+    CertificateItem:
+      type: object
+      required: [id, title, issuer, description, milestone, imageUrl, imageAlt]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        issuer: { type: string }
+        description: { type: string }
+        milestone: { type: string }
+        imageUrl: { type: string }
+        imageAlt: { type: string }
+    PhotoItem:
+      type: object
+      required: [id, title, description, imageUrl, imageAlt]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        description: { type: string }
+        imageUrl: { type: string }
+        imageAlt: { type: string }
+    BrandContent:
+      type: object
+      required: [name, tagline, location]
+      properties:
+        name: { type: string }
+        tagline: { type: string }
+        location: { type: string }
+        faviconUrl: { type: string }
+    MediaContent:
+      type: object
+      required: [backgroundImageUrl, profileImageUrl]
+      properties:
+        backgroundImageUrl: { type: string }
+        profileImageUrl: { type: string }
+    EntryContent:
+      type: object
+      required: [prompt]
+      properties:
+        prompt: { type: string }
+    HomeContent:
+      type: object
+      required:
+        - heroSubtitle
+        - scrollCueLabel
+        - quickLinks
+        - aboutVisible
+        - aboutTitle
+        - aboutHeading
+        - aboutDescription
+        - findMeTitle
+        - findMeLinks
+        - techStackTitle
+        - techStack
+        - workVisible
+        - workTitle
+        - exploreProjectsLabel
+        - githubLabel
+        - presenceVisible
+        - presenceTitle
+        - presenceStatus
+        - presenceHandle
+        - presenceActivity
+        - footerText
+        - footerLinks
+      properties:
+        heroSubtitle: { type: string }
+        scrollCueLabel: { type: string }
+        quickLinks:
+          type: array
+          items: { $ref: "#/components/schemas/PortfolioLink" }
+        aboutVisible: { type: boolean }
+        aboutTitle: { type: string }
+        aboutHeading: { type: string }
+        aboutDescription: { type: string }
+        findMeTitle: { type: string }
+        findMeLinks:
+          type: array
+          items: { $ref: "#/components/schemas/PortfolioLink" }
+        techStackTitle: { type: string }
+        techStack:
+          type: array
+          items: { type: string }
+        workVisible: { type: boolean }
+        workTitle: { type: string }
+        exploreProjectsLabel: { type: string }
+        githubLabel: { type: string }
+        presenceVisible: { type: boolean }
+        presenceTitle: { type: string }
+        presenceStatus: { type: string }
+        presenceHandle: { type: string }
+        presenceActivity: { type: string }
+        footerText: { type: string }
+        footerLinks:
+          type: array
+          items: { $ref: "#/components/schemas/PortfolioLink" }
+    ProjectsPageContent:
+      type: object
+      required: [eyebrow, title, intro, searchPlaceholder, emptyTitle, emptyDescription]
+      properties:
+        eyebrow: { type: string }
+        title: { type: string }
+        intro: { type: string }
+        searchPlaceholder: { type: string }
+        emptyTitle: { type: string }
+        emptyDescription: { type: string }
+    CollectionPageContent:
+      type: object
+      required: [eyebrow, title, intro]
+      properties:
+        eyebrow: { type: string }
+        title: { type: string }
+        intro: { type: string }
+    ContactContent:
+      type: object
+      required: [eyebrow, title, intro, items]
+      properties:
+        eyebrow: { type: string }
+        title: { type: string }
+        intro: { type: string }
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/PortfolioLink" }
+    SeoContent:
+      type: object
+      required:
+        - homeTitle
+        - homeDescription
+        - projectsTitle
+        - projectsDescription
+        - certificatesTitle
+        - certificatesDescription
+        - photosTitle
+        - photosDescription
+        - contactTitle
+        - contactDescription
+      properties:
+        homeTitle: { type: string }
+        homeDescription: { type: string }
+        projectsTitle: { type: string }
+        projectsDescription: { type: string }
+        certificatesTitle: { type: string }
+        certificatesDescription: { type: string }
+        photosTitle: { type: string }
+        photosDescription: { type: string }
+        contactTitle: { type: string }
+        contactDescription: { type: string }
+    PortfolioContent:
+      type: object
+      required: [brand, media, entry, navigation, home, projectsPage, projects, certificatesPage, certificates, photosPage, photos, contact, seo]
+      properties:
+        brand: { $ref: "#/components/schemas/BrandContent" }
+        media: { $ref: "#/components/schemas/MediaContent" }
+        entry: { $ref: "#/components/schemas/EntryContent" }
+        navigation:
+          type: array
+          items: { $ref: "#/components/schemas/NavigationItem" }
+        home: { $ref: "#/components/schemas/HomeContent" }
+        projectsPage: { $ref: "#/components/schemas/ProjectsPageContent" }
+        projects:
+          type: array
+          items: { $ref: "#/components/schemas/ProjectItem" }
+        certificatesPage: { $ref: "#/components/schemas/CollectionPageContent" }
+        certificates:
+          type: array
+          items: { $ref: "#/components/schemas/CertificateItem" }
+        photosPage: { $ref: "#/components/schemas/CollectionPageContent" }
+        photos:
+          type: array
+          items: { $ref: "#/components/schemas/PhotoItem" }
+        contact: { $ref: "#/components/schemas/ContactContent" }
+        seo: { $ref: "#/components/schemas/SeoContent" }
+    PortfolioUpdate:
+      type: object
+      required: [content]
+      properties:
+        content: { $ref: "#/components/schemas/PortfolioContent" }
+    PortfolioSnapshot:
+      type: object
+      required: [content, updatedAt]
+      properties:
+        content: { $ref: "#/components/schemas/PortfolioContent" }
+        updatedAt:
+          type: string
+          format: date-time
+    AdminAccess:
+      type: object
+      required: [canEdit]
+      properties:
+        canEdit: { type: boolean }
+    AdminLoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email, maxLength: 254 }
+        password: { type: string, minLength: 1, maxLength: 256 }
+    AuthLogoutResult:
+      type: object
+      required: [signedOut]
+      properties:
+        signedOut: { type: boolean }
+    UploadMediaResponse:
+      type: object
+      required: [url]
+      properties:
+        url: { type: string }
+    AuthUser:
+      type: object
+      required: [id, email, firstName, lastName, profileImageUrl]
+      properties:
+        id: { type: string }
+        email: { type: ["string", "null"] }
+        firstName: { type: ["string", "null"] }
+        lastName: { type: ["string", "null"] }
+        profileImageUrl: { type: ["string", "null"] }
+    AuthUserEnvelope:
+      type: object
+      required: [user]
+      properties:
+        user:
+          anyOf:
+            - $ref: "#/components/schemas/AuthUser"
+            - type: "null"
+    ErrorEnvelope:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }

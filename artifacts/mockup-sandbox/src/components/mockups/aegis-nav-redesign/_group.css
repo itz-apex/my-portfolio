@@ -1,0 +1,225 @@
+.aegis-nav-preview {
+  --nav-foreground: #e9f2fa;
+  --nav-muted: rgba(224, 235, 246, .68);
+  min-height: 720px;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  color: var(--nav-foreground);
+  background:
+    linear-gradient(180deg, rgba(4, 9, 20, .6), rgba(3, 9, 20, .78)),
+    url("/__mockup/images/aegis-space-bg.jpg") center 42% / cover no-repeat;
+  font-family: "DM Sans", Arial, sans-serif;
+}
+
+.aegis-nav-preview::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 35%, transparent 0%, rgba(4, 8, 17, .18) 55%, rgba(4, 7, 13, .74) 100%);
+}
+
+.aegis-preview-content {
+  width: min(100% - 260px, 1000px);
+  margin: 0 auto 0 190px;
+  padding: 46px 24px 40px;
+}
+
+.aegis-preview-eyebrow {
+  margin: 0 0 22px;
+  color: rgba(216, 237, 247, .58);
+  font: 10px "DM Mono", monospace;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+}
+
+.aegis-preview-title {
+  margin: 0 0 24px;
+  color: rgba(218, 237, 246, .7);
+  font: 500 11px "DM Mono", monospace;
+  letter-spacing: .24em;
+  text-transform: uppercase;
+}
+
+.aegis-preview-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.aegis-preview-card {
+  min-height: 112px;
+  padding: 16px;
+  border: 1px solid rgba(230, 245, 255, .13);
+  border-radius: 12px;
+  background: rgba(12, 22, 37, .51);
+  backdrop-filter: blur(13px);
+}
+
+.aegis-preview-card strong {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 12px;
+}
+
+.aegis-preview-card span {
+  color: rgba(219, 232, 242, .6);
+  font-size: 10px;
+}
+
+.aegis-preview-presence {
+  margin-top: 138px;
+  padding: 18px;
+  border: 1px solid rgba(230, 245, 255, .14);
+  border-radius: 13px;
+  background: rgba(9, 17, 29, .42);
+  backdrop-filter: blur(14px);
+  color: rgba(221, 235, 245, .72);
+  font: 10px "DM Mono", monospace;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.aegis-rail {
+  position: fixed;
+  z-index: 5;
+  top: 50%;
+  left: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 11px;
+  transform: translateY(-50%);
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: 16px;
+  background: rgba(8, 14, 25, .62);
+  backdrop-filter: blur(22px);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, .2);
+}
+
+.aegis-rail a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  color: var(--nav-muted);
+  font-size: 13px;
+  text-decoration: none;
+  transition: background .25s, color .25s, transform .25s;
+}
+
+.aegis-rail a:hover {
+  transform: translateX(2px);
+  background: rgba(143, 220, 233, .12);
+  color: #effbff;
+}
+
+.aegis-rail svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  transition: transform .3s ease, color .3s ease;
+}
+
+.aegis-rail a:hover svg {
+  transform: scale(1.16) rotate(-7deg);
+  color: #9de7f2;
+}
+
+.aegis-hover-rail {
+  position: fixed;
+  z-index: 5;
+  inset: 0 auto 0 0;
+  display: flex;
+  width: 74px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  overflow: hidden;
+  padding: 18px 9px;
+  border-right: 1px solid rgba(255, 255, 255, .12);
+  border-radius: 0 18px 18px 0;
+  background: rgba(8, 14, 25, .2);
+  backdrop-filter: blur(18px);
+  box-shadow: 8px 0 38px rgba(0, 0, 0, .1);
+  transition: width .38s cubic-bezier(.22, .61, .36, 1), background .38s, backdrop-filter .38s;
+}
+
+.aegis-hover-rail:hover,
+.aegis-hover-rail:focus-within {
+  width: 238px;
+  align-items: stretch;
+  padding-inline: 13px;
+  background: rgba(8, 14, 25, .48);
+  backdrop-filter: blur(26px);
+}
+
+.aegis-hover-rail a {
+  display: flex;
+  width: 100%;
+  min-height: 48px;
+  flex: 0 0 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  overflow: hidden;
+  padding: 12px;
+  border-radius: 10px;
+  color: var(--nav-muted);
+  font-size: 13px;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background .25s, color .25s, transform .25s, justify-content .25s;
+}
+
+.aegis-hover-rail:hover a,
+.aegis-hover-rail:focus-within a {
+  justify-content: flex-start;
+  padding-inline: 14px;
+}
+
+.aegis-hover-rail a:hover {
+  transform: translateX(2px);
+  background: rgba(143, 220, 233, .12);
+  color: #effbff;
+}
+
+.aegis-hover-rail svg {
+  width: 19px;
+  height: 19px;
+  flex: 0 0 auto;
+  transition: transform .3s ease, color .3s ease;
+}
+
+.aegis-hover-rail a:hover svg {
+  transform: scale(1.12) rotate(-6deg);
+  color: #9de7f2;
+}
+
+.aegis-hover-rail a span {
+  max-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateX(-8px);
+  transition: max-width .38s, opacity .22s, transform .3s;
+}
+
+.aegis-hover-rail:hover a span,
+.aegis-hover-rail:focus-within a span {
+  max-width: 170px;
+  opacity: 1;
+  transform: translateX(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aegis-hover-rail,
+  .aegis-hover-rail *,
+  .aegis-rail *,
+  .aegis-rail a {
+    transition-duration: .01ms !important;
+  }
+}

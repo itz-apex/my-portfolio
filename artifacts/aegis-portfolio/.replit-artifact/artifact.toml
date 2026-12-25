@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Aegis Studio"
+description = "A cinematic, responsive personal portfolio with a home page, project archive, certificates, and contact page."
+version = "1.0.0"
+id = "artifacts/aegis-portfolio"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 20670
+
+[services.development]
+run = "pnpm --filter @workspace/aegis-portfolio run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/aegis-portfolio", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/aegis-portfolio/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "20670"
+BASE_PATH = "/"
